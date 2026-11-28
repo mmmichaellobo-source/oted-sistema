@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GALVAL | Inicio</title>
+    <title>Cargando... | Inicio</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,14 +36,17 @@
 <body class="h-screen flex overflow-hidden">
 
     <!-- Sidebar (Menú Lateral) -->
-    <aside class="sidebar w-64 text-white flex-shrink-0 flex flex-col hidden md:flex">
+    <aside class="sidebar w-64 text-white flex-shrink-0 flex-col hidden md:flex">
         <div class="h-16 flex items-center px-6 border-b border-gray-800">
-            <!-- Aquí irá el logo dinámico en el futuro -->
-            <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mr-3">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            
+            <!-- BLOQUE DEL LOGO DINÁMICO -->
+            <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mr-3 overflow-hidden" id="brand-icon-wrap">
+                <svg id="brand-icon-default" class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <img id="brand-logo-img" src="" class="w-full h-full object-cover hidden" alt="Logo">
             </div>
+            
             <div>
-                <h1 class="text-lg font-black tracking-widest uppercase">GALVAL</h1>
+                <h1 id="brand-name-sidebar" class="text-lg font-black tracking-widest uppercase">GALVAL</h1>
                 <p class="text-[10px] text-gray-400 tracking-wider">CONTROL DE OPERACIONES</p>
             </div>
         </div>
@@ -57,7 +60,6 @@
                 <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
                 <span class="font-semibold text-sm">Dashboard</span>
             </a>
-            <!-- NUEVO BOTÓN DE CONFIGURACIÓN -->
             <a href="configuracion.html" class="nav-link">
                 <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 <span class="font-semibold text-sm">Configuración</span>
@@ -137,58 +139,85 @@
         const SUPABASE_KEY = 'sb_publishable_ktqwZndOgJERsjdKXOtldQ_o0r0bo2L';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Verificar sesión
-        const session = localStorage.getItem('oted_session');
-        if (!session) {
-            window.location.href = 'login.html';
-        }
-
         // --- LÓGICA DEL SALUDO DINÁMICO ---
         function actualizarSaludo() {
             const hora = new Date().getHours();
             let saludo = "";
             
             if (hora >= 0 && hora < 12) {
-                saludo = "¡Buenos días, colaboradores de GALVAL! ☀️";
+                saludo = "¡Buenos días, colaboradores! ☀️";
             } else if (hora >= 12 && hora < 19) {
-                saludo = "¡Buenas tardes, colaboradores de GALVAL! 🌤️";
+                saludo = "¡Buenas tardes, colaboradores! 🌤️";
             } else {
-                saludo = "¡Buenas noches, colaboradores de GALVAL! 🌙";
+                saludo = "¡Buenas noches, colaboradores! 🌙";
             }
             
             document.getElementById('saludo-dinamico').innerText = saludo;
         }
 
-        // --- LÓGICA PARA MOSTRAR NOMBRE Y PUESTO ---
-        function cargarDatosUsuario() {
-            const userData = JSON.parse(localStorage.getItem('oted_session'));
-            
-            let nombre = "Usuario de GALVAL";
-            let fotoUrl = null;
-            
-            // Buscar el nombre en los metadatos de Supabase
-            if (userData && userData.user && userData.user.user_metadata) {
-                if (userData.user.user_metadata.full_name) {
-                    nombre = userData.user.user_metadata.full_name;
+        // --- CARGAR BRANDING (LOGO Y NOMBRE) ---
+        async function cargarBranding() {
+            try {
+                const { data } = await supabaseClient.from('ajustes_sistema').select('*').eq('id', 1).maybeSingle();
+                if (data) {
+                    const nombre = data.nombre_empresa || 'GALVAL';
+                    document.title = nombre + ' | Inicio';
+                    document.getElementById('brand-name-sidebar').textContent = nombre;
+                    
+                    if (data.logo_url) {
+                        document.getElementById('brand-logo-img').src = data.logo_url;
+                        document.getElementById('brand-logo-img').classList.remove('hidden');
+                        document.getElementById('brand-icon-default').classList.add('hidden');
+                    }
                 }
-                if (userData.user.user_metadata.avatar_url) {
-                    fotoUrl = userData.user.user_metadata.avatar_url;
-                }
+            } catch (e) { console.error('Error branding:', e); }
+        }
+
+        // --- LÓGICA PARA MOSTRAR NOMBRE, ROL Y VALIDAR ESTADO ---
+        async function cargarDatosUsuario() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) {
+                window.location.href = 'login.html';
+                return;
             }
 
-            // Puesto por defecto (luego se puede conectar a la base de datos)
-            const puesto = "Administrador"; 
+            const { data: perfil, error } = await supabaseClient
+                .from('perfiles')
+                .select('nombre_completo, rol, avatar_url, activo')
+                .eq('id', session.user.id)
+                .maybeSingle();
+
+            if (error || !perfil) {
+                console.error("Error al cargar perfil:", error);
+                return;
+            }
+
+            // Si el usuario está desactivado, lo sacamos inmediatamente
+            if (perfil.activo === false) {
+                alert("Tu cuenta ha sido desactivada por un administrador.");
+                await supabaseClient.auth.signOut();
+                localStorage.removeItem('oted_session');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const nombre = perfil.nombre_completo || session.user.user_metadata?.full_name || 'Usuario';
+            const puesto = perfil.rol || 'ASISTENTE';
+            const fotoUrl = perfil.avatar_url || null;
 
             document.getElementById('user-name-display').innerText = nombre;
             document.getElementById('user-role-display').innerText = puesto;
 
-            // Si hay foto de perfil, mostrarla
             if (fotoUrl) {
                 const imgElement = document.getElementById('user-avatar');
                 imgElement.src = fotoUrl;
                 imgElement.classList.remove('hidden');
                 document.getElementById('user-avatar-icon').classList.add('hidden');
             }
+
+            // Guardamos en localStorage por si otras páginas lo necesitan rápido
+            localStorage.setItem('user_puesto', puesto);
+            if (fotoUrl) localStorage.setItem('user_avatar', fotoUrl);
         }
 
         async function logout() {
@@ -197,8 +226,7 @@
             window.location.href = 'login.html';
         }
 
-
-        // Preferencia visual independiente de la sesión: claro por defecto, oscuro opcional.
+        // Preferencia visual
         function aplicarTemaOTED(tema) {
             document.body.classList.toggle('dark', tema === 'dark');
             localStorage.setItem('galval_home_theme', tema);
@@ -209,16 +237,15 @@
                     : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>';
             }
         }
+        
         document.addEventListener('DOMContentLoaded', () => {
             aplicarTemaOTED(localStorage.getItem('galval_home_theme') || 'light');
             document.getElementById('theme-toggle')?.addEventListener('click', () => {
                 aplicarTemaOTED(document.body.classList.contains('dark') ? 'light' : 'dark');
             });
-        });
 
-        // Ejecutar al cargar la página
-        document.addEventListener('DOMContentLoaded', () => {
             actualizarSaludo();
+            cargarBranding();
             cargarDatosUsuario();
         });
     </script>
