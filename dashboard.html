@@ -1556,6 +1556,14 @@
 
             aplicarFiltrosResumen();
         }
+        function limpiarFiltrosResumen() {
+    document.getElementById('filtro-res-fecha-ini').value = '';
+    document.getElementById('filtro-res-fecha-fin').value = '';
+    document.getElementById('filtro-res-unidad').value = '';
+    
+    // Volver a aplicar los filtros vacíos para que los gráficos se actualicen
+    aplicarFiltrosResumen();
+}
 
         function aplicarFiltrosResumen() {
             const fIni = document.getElementById('filtro-res-fecha-ini').value;
