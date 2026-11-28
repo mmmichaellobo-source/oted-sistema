@@ -28,10 +28,11 @@
 
       .btn-primary{background:linear-gradient(100deg,#1769e8,#287cf0);color:#fff;font-weight:700;padding:12px 26px;border-radius:12px;transition:all .22s;box-shadow:0 6px 18px rgba(23,105,232,.32);display:inline-flex;align-items:center;justify-content:center}
       .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,105,232,.42)}
-      .btn-primary:active{transform:translateY(0) scale(.98)}
       .btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-      .btn-secondary{background:#f1f5f9;color:#334155;font-weight:700;padding:12px 22px;border-radius:12px;border:1px solid #cbd5e1;transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
+      .btn-secondary{background:#f1f5f9;color:#334155;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem}
       .btn-secondary:hover{background:#e2e8f0}
+      .btn-danger-icon{background:#fee2e2;color:#dc2626;padding:8px 10px;border-radius:10px;transition:all .2s;border:1px solid transparent}
+      .btn-danger-icon:hover{background:#dc2626;color:#fff;transform:translateY(-1px)}
 
       .avatar-container{position:relative;width:130px;height:130px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#e2e8f0,#cbd5e1);display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 8px 22px rgba(15,23,42,.15);transition:transform .25s;cursor:pointer}
       .avatar-container:hover{transform:scale(1.04)}
@@ -61,8 +62,11 @@
       .modal-card{background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:scale(.92);transition:transform .25s}
       .modal-backdrop.show .modal-card{transform:scale(1)}
 
-      body.dark .mobile-logout{background:#3a2030;color:#fda4af}
-      body.dark{background:#0b1220;color:#e5edf8}
+      .sidebar-preview{background:linear-gradient(180deg,#071326 0%,#0b1d3a 58%,#102b55 100%);border-radius:18px;padding:22px;color:#fff;box-shadow:0 12px 30px rgba(2,12,30,.25)}
+      .logo-preview-circle{width:42px;height:42px;border-radius:50%;background:#dc2626;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+      .logo-preview-circle img{width:100%;height:100%;object-fit:cover}
+
+      body.dark {background:#0b1220;color:#e5edf8}
       body.dark .main-area{background:#0b1220}
       body.dark .topbar{background:#111c30;border-color:#293a55}
       body.dark .topbar-title{color:#f1f5f9}
@@ -73,6 +77,8 @@
       body.dark .form-input:disabled{background:#16223a;color:#64748b}
       body.dark .btn-secondary{background:#1c2a42;color:#cbd5e1;border-color:#3b5171}
       body.dark .btn-secondary:hover{background:#243552}
+      body.dark .btn-danger-icon{background:#4c1d24;color:#f87171;border-color:#7f1d1d}
+      body.dark .btn-danger-icon:hover{background:#dc2626;color:#fff}
       body.dark .user-row{background:#142139;border-color:#293b56}
       body.dark .user-row:hover{border-color:#3b5171}
       body.dark .modal-card{background:#142139;color:#e5edf8}
@@ -86,43 +92,31 @@
       body.dark .tab-btn{color:#94a3b8}
       body.dark .tab-btn.active{color:#60a5fa;border-bottom-color:#60a5fa}
       body.dark .theme-toggle{background:#263750;color:#facc15}
-      body.dark .rol-badge{filter:brightness(.92)}
 
       .toast{position:fixed;top:24px;right:24px;padding:14px 22px;border-radius:14px;color:#fff;font-weight:700;font-size:.88rem;box-shadow:0 12px 30px rgba(0,0,0,.25);transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:1000;display:flex;align-items:center;gap:10px;max-width:340px}
       .toast.show{transform:translateX(0)}
       .toast.success{background:linear-gradient(100deg,#059669,#10b981)}
       .toast.error{background:linear-gradient(100deg,#dc2626,#ef4444)}
       .toast.info{background:linear-gradient(100deg,#1769e8,#3b82f6)}
-
-      @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
     </style>
 </head>
 <body class="h-screen flex overflow-hidden">
 
     <aside class="sidebar w-64 text-white flex-shrink-0 flex-col hidden md:flex">
-        <div class="h-16 flex items-center px-6 border-b border-gray-800">
-            <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mr-3">
+        <div class="h-16 flex items-center px-6 border-b border-gray-800" id="sidebar-brand">
+            <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mr-3" id="brand-icon-wrap">
                 <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
             </div>
             <div>
-                <h1 class="text-lg font-black tracking-widest uppercase">GALVAL</h1>
+                <h1 class="text-lg font-black tracking-widest uppercase" id="brand-name-sidebar">GALVAL</h1>
                 <p class="text-[10px] text-gray-400 tracking-wider">CONTROL DE OPERACIONES</p>
             </div>
         </div>
 
         <nav class="flex-1 py-4">
-            <a href="home.html" class="nav-link">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                <span class="font-semibold text-sm">Inicio</span>
-            </a>
-            <a href="dashboard.html" class="nav-link">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                <span class="font-semibold text-sm">Dashboard</span>
-            </a>
-            <a href="configuracion.html" class="nav-link active">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                <span class="font-semibold text-sm">Configuración</span>
-            </a>
+            <a href="home.html" class="nav-link"><i class="fas fa-home w-5 h-5 mr-3 text-center"></i><span class="font-semibold text-sm">Inicio</span></a>
+            <a href="dashboard.html" class="nav-link"><i class="fas fa-chart-line w-5 h-5 mr-3 text-center"></i><span class="font-semibold text-sm">Dashboard</span></a>
+            <a href="configuracion.html" class="nav-link active"><i class="fas fa-cog w-5 h-5 mr-3 text-center"></i><span class="font-semibold text-sm">Configuración</span></a>
         </nav>
 
         <div class="p-4">
@@ -138,7 +132,7 @@
                 <h2 class="topbar-title text-xl font-extrabold text-slate-800">Configuración</h2>
             </div>
             <div class="flex items-center gap-3">
-                <button id="theme-toggle" class="theme-toggle p-3 rounded-xl bg-slate-100 text-slate-700" type="button" title="Cambiar apariencia" onclick="toggleTheme()">
+                <button id="theme-toggle" class="theme-toggle p-3 rounded-xl bg-slate-100 text-slate-700" type="button" onclick="toggleTheme()">
                     <i id="theme-icon" class="fas fa-moon text-lg"></i>
                 </button>
                 <div class="flex items-center gap-3 pl-3 border-l border-gray-200">
@@ -158,14 +152,12 @@
             <div class="max-w-5xl mx-auto">
 
                 <div class="flex border-b border-slate-200 mb-6 overflow-x-auto">
-                    <button class="tab-btn active" data-tab="perfil" onclick="switchTab('perfil')">
-                        <i class="fas fa-user-circle mr-2"></i>Mi Perfil
-                    </button>
-                    <button class="tab-btn" id="tab-btn-usuarios" data-tab="usuarios" onclick="switchTab('usuarios')" style="display:none;">
-                        <i class="fas fa-users-cog mr-2"></i>Gestión de Usuarios
-                    </button>
+                    <button class="tab-btn active" data-tab="perfil" onclick="switchTab('perfil')"><i class="fas fa-user-circle mr-2"></i>Mi Perfil</button>
+                    <button class="tab-btn" id="tab-btn-usuarios" data-tab="usuarios" onclick="switchTab('usuarios')" style="display:none;"><i class="fas fa-users-cog mr-2"></i>Gestión de Usuarios</button>
+                    <button class="tab-btn" id="tab-btn-diseno" data-tab="diseno" onclick="switchTab('diseno')" style="display:none;"><i class="fas fa-paint-brush mr-2"></i>Diseño</button>
                 </div>
 
+                <!-- TAB MI PERFIL -->
                 <div id="tab-perfil" class="tab-panel">
                     <div class="config-card p-6 md:p-8">
                         <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
@@ -177,9 +169,7 @@
                                 </div>
                                 <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="previewAvatar(event)">
                                 <p class="text-xs text-slate-500 text-center">Haz clic en la foto<br>para cambiarla (máx. 2MB)</p>
-                                <button onclick="eliminarAvatar()" class="text-xs text-red-600 hover:text-red-700 font-semibold">
-                                    <i class="fas fa-trash mr-1"></i>Quitar foto
-                                </button>
+                                <button onclick="eliminarAvatar()" class="text-xs text-red-600 hover:text-red-700 font-semibold"><i class="fas fa-trash mr-1"></i>Quitar foto</button>
                             </div>
 
                             <div class="flex-1 w-full">
@@ -208,53 +198,27 @@
                                         <div>
                                             <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Rol actual</label>
                                             <div class="pt-2">
-                                                <span id="perfil-rol-badge" class="rol-badge rol-ASISTENTE">
-                                                    <i class="fas fa-user"></i> ASISTENTE
-                                                </span>
+                                                <span id="perfil-rol-badge" class="rol-badge rol-ASISTENTE"><i class="fas fa-user"></i> ASISTENTE</span>
                                             </div>
                                         </div>
                                     </div>
-
                                     <div class="flex flex-wrap gap-3 pt-2">
-                                        <button type="submit" class="btn-primary" id="btn-guardar-perfil">
-                                            <i class="fas fa-save mr-2"></i>Guardar Cambios
-                                        </button>
-                                        <button type="button" class="btn-secondary" onclick="cargarPerfil()">
-                                            <i class="fas fa-undo mr-2"></i>Restablecer
-                                        </button>
+                                        <button type="submit" class="btn-primary" id="btn-guardar-perfil"><i class="fas fa-save mr-2"></i>Guardar Cambios</button>
+                                        <button type="button" class="btn-secondary" onclick="cargarPerfil()"><i class="fas fa-undo mr-2"></i>Restablecer</button>
                                     </div>
                                 </form>
                             </div>
                         </div>
                     </div>
-
-                    <div class="config-card p-6 mt-6">
-                        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide mb-4">
-                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>Información de Sesión
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                            <div class="bg-slate-50 rounded-xl p-4">
-                                <p class="text-xs text-slate-500 uppercase font-bold mb-1">ID de Usuario</p>
-                                <p id="sesion-id" class="font-mono text-xs text-slate-700 break-all">—</p>
-                            </div>
-                            <div class="bg-slate-50 rounded-xl p-4">
-                                <p class="text-xs text-slate-500 uppercase font-bold mb-1">Último Ingreso</p>
-                                <p id="sesion-last" class="text-slate-700 font-semibold">—</p>
-                            </div>
-                            <div class="bg-slate-50 rounded-xl p-4">
-                                <p class="text-xs text-slate-500 uppercase font-bold mb-1">Estado</p>
-                                <p class="text-emerald-600 font-semibold"><i class="fas fa-circle text-[8px] mr-1"></i>Activo</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
+                <!-- TAB USUARIOS -->
                 <div id="tab-usuarios" class="tab-panel hidden">
                     <div class="config-card p-6">
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                             <div>
                                 <h3 class="text-lg font-extrabold text-slate-800">Usuarios Registrados</h3>
-                                <p class="text-sm text-slate-500">Administra roles y fotos de los usuarios del sistema</p>
+                                <p class="text-sm text-slate-500">Administra roles, fotos y estado de los usuarios</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 <div class="relative">
@@ -274,9 +238,52 @@
                         </div>
 
                         <div id="lista-usuarios" class="space-y-3 max-h-[620px] overflow-y-auto pr-1">
-                            <div class="text-center py-12 text-slate-400">
-                                <i class="fas fa-spinner fa-spin text-3xl mb-3"></i>
-                                <p>Cargando usuarios...</p>
+                            <!-- Cargado por JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB DISEÑO -->
+                <div id="tab-diseno" class="tab-panel hidden">
+                    <div class="config-card p-6 md:p-8">
+                        <h3 class="text-lg font-extrabold text-slate-800 mb-1"><i class="fas fa-paint-brush text-blue-500 mr-2"></i>Identidad Visual</h3>
+                        <p class="text-sm text-slate-500 mb-6">Personaliza el logo y el nombre que aparece en toda la plataforma</p>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="space-y-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Nombre de la Empresa</label>
+                                    <input type="text" id="diseno-nombre" class="form-input" placeholder="Ej. GALVAL" maxlength="30">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Logo de la Empresa</label>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button" onclick="document.getElementById('logo-input').click()" class="btn-secondary" style="padding:10px 18px"><i class="fas fa-upload mr-2"></i>Subir logo</button>
+                                        <button type="button" onclick="quitarLogo()" class="text-xs text-red-600 hover:text-red-700 font-semibold"><i class="fas fa-trash mr-1"></i>Quitar</button>
+                                    </div>
+                                    <input type="file" id="logo-input" accept="image/*" class="hidden" onchange="previewLogo(event)">
+                                    <p class="text-[11px] text-slate-400 mt-2">Recomendado: PNG cuadrado transparente, hasta 1 MB.</p>
+                                </div>
+                                <div class="flex flex-wrap gap-3 pt-2">
+                                    <button type="button" onclick="guardarDiseno()" class="btn-primary" id="btn-guardar-diseno"><i class="fas fa-save mr-2"></i>Guardar Diseño</button>
+                                    <button type="button" onclick="cargarDiseno()" class="btn-secondary"><i class="fas fa-undo mr-2"></i>Restablecer</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-xs font-bold text-slate-600 mb-2 uppercase tracking-wide">Vista previa</p>
+                                <div class="sidebar-preview">
+                                    <div class="flex items-center">
+                                        <div class="logo-preview-circle" id="preview-logo-wrap">
+                                            <img id="preview-logo" src="" class="hidden" alt="Logo">
+                                            <svg id="preview-logo-default" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                                        </div>
+                                        <div class="ml-3">
+                                            <h1 class="text-lg font-black tracking-widest uppercase" id="preview-name">GALVAL</h1>
+                                            <p class="text-[10px] text-gray-400 tracking-wider">CONTROL DE OPERACIONES</p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -286,13 +293,12 @@
         </div>
     </main>
 
+    <!-- MODAL EDITAR USUARIO -->
     <div id="modal-editar" class="modal-backdrop" onclick="if(event.target===this) cerrarModal()">
         <div class="modal-card p-6">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="text-lg font-extrabold text-slate-800" id="modal-titulo">Editar Usuario</h3>
-                <button onclick="cerrarModal()" class="text-slate-400 hover:text-red-500 text-xl">
-                    <i class="fas fa-times"></i>
-                </button>
+                <button onclick="cerrarModal()" class="text-slate-400 hover:text-red-500 text-xl"><i class="fas fa-times"></i></button>
             </div>
 
             <div class="flex flex-col items-center gap-3 mb-5">
@@ -328,9 +334,7 @@
             </div>
 
             <div class="flex flex-wrap gap-3 pt-6">
-                <button onclick="guardarEdicionUsuario()" class="btn-primary" id="btn-guardar-usuario">
-                    <i class="fas fa-save mr-2"></i>Guardar
-                </button>
+                <button onclick="guardarEdicionUsuario()" class="btn-primary" id="btn-guardar-usuario"><i class="fas fa-save mr-2"></i>Guardar</button>
                 <button onclick="cerrarModal()" class="btn-secondary">Cancelar</button>
             </div>
         </div>
@@ -349,6 +353,8 @@
         let avatarPendienteModal = null;
         let usuariosCache = [];
         let usuarioEditando = null;
+        
+        let logoPendiente = null;
 
         function showToast(msg, type = 'success') {
             const t = document.getElementById('toast');
@@ -359,12 +365,7 @@
 
         function rolIcon(rol) {
             const r = (rol || '').toUpperCase();
-            return r === 'ADMINISTRADOR' ? 'fa-shield-alt'
-                 : r === 'GERENTE' ? 'fa-crown'
-                 : r === 'JEFE' ? 'fa-user-tie'
-                 : r === 'SUPERVISOR' ? 'fa-user-check'
-                 : r === 'ENCARGADO' ? 'fa-user-cog'
-                 : 'fa-user';
+            return r === 'ADMINISTRADOR' ? 'fa-shield-alt' : r === 'GERENTE' ? 'fa-crown' : r === 'JEFE' ? 'fa-user-tie' : r === 'SUPERVISOR' ? 'fa-user-check' : r === 'ENCARGADO' ? 'fa-user-cog' : 'fa-user';
         }
 
         function aplicarBadgeRol(el, rol) {
@@ -379,9 +380,7 @@
             const icono = document.getElementById('theme-icon');
             if (icono) icono.className = tema === 'dark' ? 'fas fa-sun text-lg' : 'fas fa-moon text-lg';
         }
-        function toggleTheme() {
-            aplicarTema(document.body.classList.contains('dark') ? 'light' : 'dark');
-        }
+        function toggleTheme() { aplicarTema(document.body.classList.contains('dark') ? 'light' : 'dark'); }
 
         function switchTab(tab) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -389,6 +388,7 @@
             document.getElementById('tab-' + tab).classList.remove('hidden');
             document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
             if (tab === 'usuarios' && usuariosCache.length === 0) cargarUsuarios();
+            if (tab === 'diseno') cargarDiseno();
         }
 
         async function logout() {
@@ -405,29 +405,28 @@
             await cargarPerfil();
             if (perfilActual && perfilActual.rol === 'ADMINISTRADOR') {
                 document.getElementById('tab-btn-usuarios').style.display = '';
+                document.getElementById('tab-btn-diseno').style.display = '';
                 document.getElementById('perfil-rol').disabled = false;
                 document.getElementById('perfil-rol-hint').textContent = 'Como administrador puedes cambiar tu propio rol';
             }
         }
 
         async function cargarPerfil() {
-            const { data, error } = await supabaseClient
-                .from('perfiles')
-                .select('*')
-                .eq('id', usuarioActual.id)
-                .maybeSingle();
-
+            const { data, error } = await supabaseClient.from('perfiles').select('*').eq('id', usuarioActual.id).maybeSingle();
             if (error) { showToast('No se pudo cargar el perfil', 'error'); return; }
 
             if (!data) {
                 const nombreMeta = usuarioActual.user_metadata?.full_name || usuarioActual.email.split('@')[0];
-                const { data: creado, error: errIns } = await supabaseClient
-                    .from('perfiles')
-                    .insert({ id: usuarioActual.id, email: usuarioActual.email, nombre_completo: nombreMeta, rol: 'ASISTENTE' })
-                    .select().single();
+                const { data: creado, error: errIns } = await supabaseClient.from('perfiles').insert({ id: usuarioActual.id, email: usuarioActual.email, nombre_completo: nombreMeta, rol: 'ASISTENTE', activo: true }).select().single();
                 if (errIns) { showToast('Error al crear perfil', 'error'); return; }
                 perfilActual = creado;
             } else {
+                // Verificar si está desactivado
+                if (data.activo === false) {
+                    alert('Tu cuenta ha sido desactivada por un administrador.');
+                    await logout();
+                    return;
+                }
                 perfilActual = data;
             }
 
@@ -435,10 +434,6 @@
             document.getElementById('perfil-email').value = perfilActual.email || usuarioActual.email;
             document.getElementById('perfil-rol').value = perfilActual.rol || 'ASISTENTE';
             aplicarBadgeRol(document.getElementById('perfil-rol-badge'), perfilActual.rol);
-
-            document.getElementById('sesion-id').textContent = usuarioActual.id;
-            document.getElementById('sesion-last').textContent = new Date(usuarioActual.last_sign_in_at || Date.now())
-                .toLocaleString('es-BO', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
             document.getElementById('user-name-display').textContent = perfilActual.nombre_completo || 'Usuario';
             document.getElementById('user-role-display').textContent = perfilActual.rol;
@@ -458,26 +453,32 @@
             else { img.src = ''; img.classList.add('hidden'); icon.classList.remove('hidden'); }
         }
 
+        /* ---- SUBIR IMÁGENES ---- */
+        async function subirAStorage(file, uid, bucket, prefix = 'file') {
+            const ext = file.name.split('.').pop().toLowerCase();
+            const path = `${uid}/${prefix}_${Date.now()}.${ext}`;
+            const { error } = await supabaseClient.storage.from(bucket).upload(path, file, { upsert: true, cacheControl: '3600' });
+            if (error) throw error;
+            return supabaseClient.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+        }
+
         function previewAvatar(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+            const file = e.target.files[0]; if (!file) return;
             if (file.size > 2 * 1024 * 1024) { showToast('La imagen no debe superar 2MB', 'error'); e.target.value = ''; return; }
             const reader = new FileReader();
             reader.onload = ev => {
                 avatarPendiente = { file, dataUrl: ev.target.result };
-                const img = document.getElementById('avatar-preview');
-                img.src = ev.target.result;
-                img.classList.remove('hidden');
+                document.getElementById('avatar-preview').src = ev.target.result;
+                document.getElementById('avatar-preview').classList.remove('hidden');
                 document.getElementById('avatar-placeholder').classList.add('hidden');
-                showToast('Foto cargada. Pulsa Guardar para aplicar.', 'info');
+                showToast('Foto cargada. Pulsa Guardar.', 'info');
             };
             reader.readAsDataURL(file);
         }
 
         async function eliminarAvatar() {
             if (!confirm('¿Quitar tu foto de perfil?')) return;
-            const { error } = await supabaseClient.from('perfiles').update({ avatar_url: null }).eq('id', usuarioActual.id);
-            if (error) { showToast('Error al quitar foto: ' + error.message, 'error'); return; }
+            await supabaseClient.from('perfiles').update({ avatar_url: null }).eq('id', usuarioActual.id);
             avatarPendiente = null;
             document.getElementById('avatar-input').value = '';
             perfilActual.avatar_url = null;
@@ -487,58 +488,34 @@
             showToast('Foto eliminada', 'success');
         }
 
-        async function subirAvatarAStorage(file, uid) {
-            const ext = file.name.split('.').pop().toLowerCase();
-            const path = `${uid}/avatar_${Date.now()}.${ext}`;
-            const { error } = await supabaseClient.storage.from('avatares').upload(path, file, { upsert: true, cacheControl: '3600' });
-            if (error) throw error;
-            const { data } = supabaseClient.storage.from('avatares').getPublicUrl(path);
-            return data.publicUrl;
-        }
-
         async function guardarPerfil(e) {
             e.preventDefault();
-            const btn = document.getElementById('btn-guardar-perfil');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Guardando...';
-
+            const btn = document.getElementById('btn-guardar-perfil'); btn.disabled = true;
             try {
                 const nombre = document.getElementById('perfil-nombre').value.trim();
                 const rol = document.getElementById('perfil-rol').value;
                 let avatarUrl = perfilActual.avatar_url;
-                if (avatarPendiente) avatarUrl = await subirAvatarAStorage(avatarPendiente.file, usuarioActual.id);
+                if (avatarPendiente) avatarUrl = await subirAStorage(avatarPendiente.file, usuarioActual.id, 'avatares', 'avatar');
 
                 const updateData = { nombre_completo: nombre, avatar_url: avatarUrl, actualizado_en: new Date().toISOString() };
                 if (perfilActual.rol === 'ADMINISTRADOR') updateData.rol = rol;
 
-                const { error } = await supabaseClient.from('perfiles').update(updateData).eq('id', usuarioActual.id);
-                if (error) throw error;
+                await supabaseClient.from('perfiles').update(updateData).eq('id', usuarioActual.id);
+                if (nombre !== (usuarioActual.user_metadata?.full_name || '')) await supabaseClient.auth.updateUser({ data: { full_name: nombre } });
 
-                if (nombre !== (usuarioActual.user_metadata?.full_name || '')) {
-                    await supabaseClient.auth.updateUser({ data: { full_name: nombre } });
-                }
-
-                avatarPendiente = null;
-                document.getElementById('avatar-input').value = '';
+                avatarPendiente = null; document.getElementById('avatar-input').value = '';
                 await cargarPerfil();
-                showToast('Perfil actualizado correctamente', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al guardar: ' + (err.message || err), 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save mr-2"></i>Guardar Cambios';
-            }
+                showToast('Perfil actualizado', 'success');
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save mr-2"></i>Guardar Cambios'; }
         }
 
+        /* ---- GESTIÓN USUARIOS ---- */
         async function cargarUsuarios() {
             const cont = document.getElementById('lista-usuarios');
             cont.innerHTML = `<div class="text-center py-12 text-slate-400"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p>Cargando usuarios...</p></div>`;
             const { data, error } = await supabaseClient.from('perfiles').select('*').order('nombre_completo', { ascending: true });
-            if (error) {
-                cont.innerHTML = `<div class="text-center py-12 text-red-500"><i class="fas fa-exclamation-triangle text-3xl mb-3"></i><p>Error: ${error.message}</p></div>`;
-                return;
-            }
+            if (error) { cont.innerHTML = `<div class="text-center py-10 text-red-500">Error: ${error.message}</div>`; return; }
             usuariosCache = data || [];
             renderizarUsuarios();
         }
@@ -547,43 +524,76 @@
             const cont = document.getElementById('lista-usuarios');
             const q = (document.getElementById('buscar-usuario').value || '').trim().toLowerCase();
             const rolFiltro = document.getElementById('filtro-rol-usuarios').value;
+            
             const filtrados = usuariosCache.filter(u => {
                 const coincideQ = !q || (u.nombre_completo || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
                 const coincideRol = !rolFiltro || u.rol === rolFiltro;
                 return coincideQ && coincideRol;
             });
+
             if (filtrados.length === 0) {
                 cont.innerHTML = `<div class="text-center py-10 text-slate-400"><i class="fas fa-user-slash text-3xl mb-3"></i><p>No se encontraron usuarios</p></div>`;
                 return;
             }
+
             cont.innerHTML = filtrados.map(u => {
                 const inicial = (u.nombre_completo || u.email || '?').trim().charAt(0).toUpperCase();
                 const esMi = u.id === usuarioActual.id;
+                const estaInactivo = u.activo === false;
+
                 return `
-                    <div class="user-row">
+                    <div class="user-row" style="${estaInactivo ? 'opacity:0.6;filter:grayscale(1);' : ''}">
                         <div class="user-avatar-sm">
                             ${u.avatar_url ? `<img src="${u.avatar_url}" alt="">` : `<span class="text-slate-500 font-black">${inicial}</span>`}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="font-bold text-slate-800 text-sm truncate">${u.nombre_completo || 'Sin nombre'} ${esMi ? '<span class="text-[10px] text-blue-600">(tú)</span>' : ''}</p>
+                            <p class="font-bold text-slate-800 text-sm truncate">
+                                ${u.nombre_completo || 'Sin nombre'} 
+                                ${esMi ? '<span class="text-[10px] text-blue-600">(tú)</span>' : ''}
+                                ${estaInactivo ? '<span class="text-[10px] text-red-600 font-bold ml-2">(Desactivado)</span>' : ''}
+                            </p>
                             <p class="text-xs text-slate-500 truncate">${u.email}</p>
                         </div>
                         <span class="rol-badge rol-${(u.rol||'ASISTENTE')}">
                             <i class="fas ${rolIcon(u.rol)}"></i> ${u.rol}
                         </span>
-                        <button onclick='abrirModalEditar("${u.id}")' class="btn-secondary" style="padding:8px 14px;font-size:.8rem">
-                            <i class="fas fa-pen"></i><span class="hidden sm:inline ml-1">Editar</span>
-                        </button>
-                    </div>`;
+                        
+                        <!-- Botones -->
+                        <div class="flex gap-1 ml-2">
+                            ${!estaInactivo ? `
+                                <button onclick='abrirModalEditar("${u.id}")' class="btn-secondary" title="Editar">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                            ` : ''}
+                            ${(!esMi && !estaInactivo) ? `
+                                <button onclick='desactivarUsuario("${u.id}", "${(u.nombre_completo||u.email).replace(/"/g,'')}")' class="btn-danger-icon" title="Desactivar usuario">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
             }).join('');
         }
 
+        async function desactivarUsuario(id, nombre) {
+            const confirmar = confirm(`¿Estás seguro de desactivar a "${nombre}"?\n\nEl usuario no podrá volver a ingresar al sistema, pero su cuenta seguirá registrada.`);
+            if (!confirmar) return;
+            
+            try {
+                const { error } = await supabaseClient.from('perfiles').update({ activo: false }).eq('id', id);
+                if (error) throw error;
+                showToast('Usuario desactivado correctamente', 'success');
+                await cargarUsuarios();
+            } catch (err) {
+                showToast('Error al desactivar: ' + err.message, 'error');
+            }
+        }
+
+        /* ---- MODAL EDITAR USUARIO ---- */
         function abrirModalEditar(id) {
-            const u = usuariosCache.find(x => x.id === id);
-            if (!u) return;
-            usuarioEditando = u;
-            avatarPendienteModal = null;
-            document.getElementById('modal-titulo').textContent = 'Editar Usuario';
+            const u = usuariosCache.find(x => x.id === id); if (!u) return;
+            usuarioEditando = u; avatarPendienteModal = null;
             document.getElementById('modal-nombre').value = u.nombre_completo || '';
             document.getElementById('modal-email').value = u.email || '';
             document.getElementById('modal-rol').value = u.rol || 'ASISTENTE';
@@ -594,20 +604,17 @@
 
         function cerrarModal() {
             document.getElementById('modal-editar').classList.remove('show');
-            usuarioEditando = null;
-            avatarPendienteModal = null;
+            usuarioEditando = null; avatarPendienteModal = null;
         }
 
         function previewAvatarModal(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+            const file = e.target.files[0]; if (!file) return;
             if (file.size > 2 * 1024 * 1024) { showToast('La imagen no debe superar 2MB', 'error'); e.target.value = ''; return; }
             const reader = new FileReader();
             reader.onload = ev => {
                 avatarPendienteModal = { file, dataUrl: ev.target.result };
-                const img = document.getElementById('modal-avatar-preview');
-                img.src = ev.target.result;
-                img.classList.remove('hidden');
+                document.getElementById('modal-avatar-preview').src = ev.target.result;
+                document.getElementById('modal-avatar-preview').classList.remove('hidden');
                 document.getElementById('modal-avatar-placeholder').classList.add('hidden');
             };
             reader.readAsDataURL(file);
@@ -615,33 +622,105 @@
 
         async function guardarEdicionUsuario() {
             if (!usuarioEditando) return;
-            const btn = document.getElementById('btn-guardar-usuario');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Guardando...';
+            const btn = document.getElementById('btn-guardar-usuario'); btn.disabled = true;
             try {
                 const nombre = document.getElementById('modal-nombre').value.trim();
                 const rol = document.getElementById('modal-rol').value;
                 let avatarUrl = usuarioEditando.avatar_url;
-                if (avatarPendienteModal) avatarUrl = await subirAvatarAStorage(avatarPendienteModal.file, usuarioEditando.id);
-                const { error } = await supabaseClient.from('perfiles').update({
-                    nombre_completo: nombre,
-                    rol: rol,
-                    avatar_url: avatarUrl,
-                    actualizado_en: new Date().toISOString()
+                if (avatarPendienteModal) avatarUrl = await subirAStorage(avatarPendienteModal.file, usuarioEditando.id, 'avatares', 'avatar');
+                
+                await supabaseClient.from('perfiles').update({
+                    nombre_completo: nombre, rol: rol, avatar_url: avatarUrl, actualizado_en: new Date().toISOString()
                 }).eq('id', usuarioEditando.id);
-                if (error) throw error;
+                
                 showToast('Usuario actualizado', 'success');
                 const eraYo = usuarioEditando.id === usuarioActual.id;
-                cerrarModal();
-                await cargarUsuarios();
+                cerrarModal(); await cargarUsuarios();
                 if (eraYo) await cargarPerfil();
-            } catch (err) {
-                console.error(err);
-                showToast('Error al guardar: ' + (err.message || err), 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-save mr-2"></i>Guardar';
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-save mr-2"></i>Guardar'; }
+        }
+
+        /* ---- DISEÑO ---- */
+        async function cargarDiseno() {
+            const { data, error } = await supabaseClient.from('ajustes_sistema').select('*').eq('id', 1).maybeSingle();
+            if (error || !data) return;
+            
+            document.getElementById('diseno-nombre').value = data.nombre_empresa || 'GALVAL';
+            document.getElementById('preview-name').textContent = data.nombre_empresa || 'GALVAL';
+            
+            logoPendiente = null;
+            document.getElementById('logo-input').value = '';
+            
+            const img = document.getElementById('preview-logo');
+            const def = document.getElementById('preview-logo-default');
+            
+            if (data.logo_url) {
+                img.src = data.logo_url; img.classList.remove('hidden'); def.classList.add('hidden');
+            } else {
+                img.src = ''; img.classList.add('hidden'); def.classList.remove('hidden');
             }
+            
+            // Actualizar también el sidebar real de esta página
+            document.getElementById('brand-name-sidebar').textContent = data.nombre_empresa || 'GALVAL';
+            if (data.logo_url) {
+                document.getElementById('brand-icon-wrap').innerHTML = `<img src="${data.logo_url}" class="w-full h-full object-cover">`;
+            } else {
+                document.getElementById('brand-icon-wrap').innerHTML = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>`;
+            }
+        }
+
+        function previewLogo(e) {
+            const file = e.target.files[0]; if (!file) return;
+            if (file.size > 1 * 1024 * 1024) { showToast('El logo no debe superar 1MB', 'error'); e.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                logoPendiente = { file, dataUrl: ev.target.result };
+                document.getElementById('preview-logo').src = ev.target.result;
+                document.getElementById('preview-logo').classList.remove('hidden');
+                document.getElementById('preview-logo-default').classList.add('hidden');
+                showToast('Logo cargado. Pulsa Guardar.', 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function quitarLogo() {
+            logoPendiente = 'ELIMINAR';
+            document.getElementById('logo-input').value = '';
+            document.getElementById('preview-logo').src = '';
+            document.getElementById('preview-logo').classList.add('hidden');
+            document.getElementById('preview-logo-default').classList.remove('hidden');
+            showToast('Logo quitado. Pulsa Guardar para aplicar.', 'info');
+        }
+
+        document.getElementById('diseno-nombre')?.addEventListener('input', (e) => {
+            document.getElementById('preview-name').textContent = e.target.value || 'GALVAL';
+        });
+
+        async function guardarDiseno() {
+            const btn = document.getElementById('btn-guardar-diseno'); btn.disabled = true;
+            try {
+                const nombre = document.getElementById('diseno-nombre').value.trim() || 'GALVAL';
+                let logoUrl = null;
+                
+                // Buscar el valor actual para conservarlo si no se tocó el logo
+                const { data: actual } = await supabaseClient.from('ajustes_sistema').select('logo_url').eq('id', 1).single();
+                logoUrl = actual?.logo_url || null;
+
+                if (logoPendiente === 'ELIMINAR') {
+                    logoUrl = null;
+                } else if (logoPendiente && logoPendiente.file) {
+                    logoUrl = await subirAStorage(logoPendiente.file, 'admin', 'logos', 'logo');
+                }
+
+                await supabaseClient.from('ajustes_sistema').update({
+                    nombre_empresa: nombre, logo_url: logoUrl, actualizado_en: new Date().toISOString()
+                }).eq('id', 1);
+                
+                showToast('Diseño guardado correctamente', 'success');
+                await cargarDiseno();
+            } catch (err) { showToast('Error: ' + err.message, 'error'); }
+            finally { btn.disabled = false; }
         }
 
         document.addEventListener('DOMContentLoaded', init);
