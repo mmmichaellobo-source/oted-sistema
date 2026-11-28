@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OT·ED | Acceso Corporativo</title>
+    <title>Acceso Corporativo</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,10 +24,15 @@
         <div class="bg-gray-900 px-8 py-6 text-center relative overflow-hidden">
             <div class="absolute top-0 left-0 w-full h-1 bg-red-600"></div>
             
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gray-800 border border-gray-700 mb-3 shadow-inner">
-                <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <!-- Logo Dinámico -->
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gray-800 border border-gray-700 mb-3 shadow-inner overflow-hidden" id="login-logo-wrap">
+                <!-- Icono por defecto (por si no hay logo o tarda en cargar) -->
+                <svg id="login-logo-default" class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <img id="login-logo-img" src="" class="w-full h-full object-cover hidden">
             </div>
-            <h1 class="text-2xl font-black text-white tracking-widest uppercase">OT·ED</h1>
+            
+            <!-- Nombre Dinámico -->
+            <h1 id="login-brand-name" class="text-2xl font-black text-white tracking-widest uppercase">Cargando...</h1>
             <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest font-semibold">Control de Operaciones</p>
         </div>
 
@@ -42,14 +47,14 @@
             <form id="login-form" class="block">
                 <div class="mb-5">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wide">Correo Electrónico</label>
-                    <input type="email" id="login-email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:bg-white outline-none transition-all" placeholder="mm.michaellobo@gmail.com">
+                    <input type="email" id="login-email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:bg-white outline-none transition-all" placeholder="correo@empresa.com">
                 </div>
                 <div class="mb-6">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wide">Contraseña</label>
                     <input type="password" id="login-password" required class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 focus:bg-white outline-none transition-all" placeholder="••••••••">
                 </div>
                 
-                <!-- Contenedores de Mensajes de Error y Éxito -->
+                <!-- Contenedores de Mensajes -->
                 <div id="login-error" class="text-red-600 text-sm mb-4 hidden text-center font-semibold bg-red-50 py-2 rounded-lg border border-red-100"></div>
                 <div id="login-success" class="text-green-600 text-sm mb-4 hidden text-center font-semibold bg-green-50 py-2 rounded-lg border border-green-100"></div>
                 
@@ -66,7 +71,7 @@
                 </div>
                 <div class="mb-4">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wide">Correo Electrónico</label>
-                    <input type="email" id="register-email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-2 focus:ring-red-500 outline-none transition-all" placeholder="correo@oted.com">
+                    <input type="email" id="register-email" required class="w-full px-4 py-3 bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-2 focus:ring-red-500 outline-none transition-all" placeholder="correo@empresa.com">
                 </div>
                 <div class="mb-6">
                     <label class="block text-xs font-bold text-gray-600 mb-2 uppercase tracking-wide">Contraseña</label>
@@ -95,6 +100,34 @@
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         } catch (e) {
             console.error("Error al conectar con Supabase.", e);
+        }
+
+        // --- CARGAR DISEÑO (LOGO Y NOMBRE) ---
+        async function cargarBrandingLogin() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('ajustes_sistema')
+                    .select('nombre_empresa, logo_url')
+                    .eq('id', 1)
+                    .maybeSingle();
+
+                if (!error && data) {
+                    // Nombre
+                    const nombre = data.nombre_empresa || 'OT·ED';
+                    document.getElementById('login-brand-name').textContent = nombre;
+                    document.title = nombre + ' | Acceso Corporativo';
+
+                    // Logo
+                    if (data.logo_url) {
+                        document.getElementById('login-logo-img').src = data.logo_url;
+                        document.getElementById('login-logo-img').classList.remove('hidden');
+                        document.getElementById('login-logo-default').classList.add('hidden');
+                    }
+                }
+            } catch (err) {
+                console.error('Error cargando diseño:', err);
+            }
         }
 
         function switchTab(tab) {
@@ -128,7 +161,6 @@
             const errorDiv = document.getElementById('login-error');
             const successDiv = document.getElementById('login-success');
             
-            // Reiniciar estados visuales
             btn.innerText = "Verificando..."; 
             btn.disabled = true; 
             errorDiv.classList.add('hidden');
@@ -138,25 +170,39 @@
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
                 if (error) {
-                    // Mostrar error si las credenciales fallan
                     errorDiv.innerText = "Error: Correo o contraseña incorrectos.";
                     errorDiv.classList.remove('hidden');
                     btn.innerText = "Ingresar al Sistema"; 
                     btn.disabled = false;
                 } else {
-                    // Guardar la sesión (incluye el nombre del usuario que se registró)
+                    // Verificar si el usuario está activo en la tabla perfiles
+                    const { data: perfil, error: errPerfil } = await supabaseClient
+                        .from('perfiles')
+                        .select('activo')
+                        .eq('id', data.user.id)
+                        .maybeSingle();
+
+                    // Si el perfil existe y está inactivo, bloqueamos el acceso
+                    if (perfil && perfil.activo === false) {
+                        await supabaseClient.auth.signOut();
+                        errorDiv.innerHTML = "<i class='fas fa-ban'></i> Tu cuenta ha sido desactivada. Contacta al administrador.";
+                        errorDiv.classList.remove('hidden');
+                        btn.innerText = "Ingresar al Sistema"; 
+                        btn.disabled = false;
+                        return;
+                    }
+
+                    // Guardar sesión
                     localStorage.setItem('oted_session', JSON.stringify(data.session));
                     
-                    // Mostrar mensaje de éxito
                     successDiv.innerText = "¡Ingreso exitoso! Redirigiendo...";
                     successDiv.classList.remove('hidden');
                     btn.innerText = "Accediendo...";
-                    btn.classList.replace('bg-red-600', 'bg-green-600'); // Cambiar color del botón a verde
+                    btn.classList.replace('bg-red-600', 'bg-green-600'); 
 
-                    // Esperar 1.5 segundos para que el usuario lea el mensaje y redirigir
                     setTimeout(() => {
                         window.location.href = 'home.html'; 
-                    }, 1500);
+                    }, 1200);
                 }
             } catch (err) {
                 errorDiv.innerText = "Error de conexión. Revisa tu internet.";
@@ -202,6 +248,9 @@
                 btn.innerText = "Registrarme"; btn.disabled = false;
             }
         });
+
+        // Ejecutar carga de diseño apenas abre la página
+        document.addEventListener('DOMContentLoaded', cargarBrandingLogin);
     </script>
 </body>
 </html>
