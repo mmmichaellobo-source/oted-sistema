@@ -32,8 +32,6 @@
       .btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
       .btn-secondary{background:#f1f5f9;color:#334155;font-weight:700;padding:12px 22px;border-radius:12px;border:1px solid #cbd5e1;transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
       .btn-secondary:hover{background:#e2e8f0}
-      .btn-danger{background:#e11d48;color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
-      .btn-danger:hover{background:#be123c}
 
       .avatar-container{position:relative;width:130px;height:130px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#e2e8f0,#cbd5e1);display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 8px 22px rgba(15,23,42,.15);transition:transform .25s;cursor:pointer}
       .avatar-container:hover{transform:scale(1.04)}
@@ -43,11 +41,11 @@
 
       .rol-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
       .rol-ADMINISTRADOR{background:#fee2e2;color:#b91c1c}
+      .rol-GERENTE{background:#fae8ff;color:#a21caf}
       .rol-JEFE{background:#ede9fe;color:#6d28d9}
       .rol-SUPERVISOR{background:#dbeafe;color:#1d4ed8}
       .rol-ENCARGADO{background:#d1fae5;color:#047857}
       .rol-ASISTENTE{background:#fef3c7;color:#b45309}
-      .rol-VISITANTE{background:#f1f5f9;color:#475569}
 
       .user-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1px solid #e2e8f0;background:#fff;transition:all .2s}
       .user-row:hover{transform:translateX(4px);border-color:#cbd5e1;box-shadow:0 6px 18px rgba(15,23,42,.08)}
@@ -58,13 +56,11 @@
       .tab-btn:hover{color:#1769e8}
       .tab-btn.active{color:#1769e8;border-bottom-color:#1769e8}
 
-      /* Modal */
       .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:900;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .22s}
       .modal-backdrop.show{opacity:1;pointer-events:auto}
       .modal-card{background:#fff;border-radius:22px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 30px 60px rgba(0,0,0,.35);transform:scale(.92);transition:transform .25s}
       .modal-backdrop.show .modal-card{transform:scale(1)}
 
-      /* Tema oscuro */
       body.dark .mobile-logout{background:#3a2030;color:#fda4af}
       body.dark{background:#0b1220;color:#e5edf8}
       body.dark .main-area{background:#0b1220}
@@ -103,7 +99,6 @@
 </head>
 <body class="h-screen flex overflow-hidden">
 
-    <!-- Sidebar -->
     <aside class="sidebar w-64 text-white flex-shrink-0 flex-col hidden md:flex">
         <div class="h-16 flex items-center px-6 border-b border-gray-800">
             <div class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center mr-3">
@@ -137,7 +132,6 @@
         </div>
     </aside>
 
-    <!-- Contenido principal -->
     <main class="main-area flex-1 flex flex-col min-w-0 overflow-hidden">
         <header class="topbar h-20 bg-white shadow-sm flex items-center justify-between px-5 md:px-8 border-b border-gray-200">
             <div class="flex items-center gap-3">
@@ -163,7 +157,6 @@
         <div class="flex-1 p-4 md:p-8 overflow-y-auto">
             <div class="max-w-5xl mx-auto">
 
-                <!-- Tabs -->
                 <div class="flex border-b border-slate-200 mb-6 overflow-x-auto">
                     <button class="tab-btn active" data-tab="perfil" onclick="switchTab('perfil')">
                         <i class="fas fa-user-circle mr-2"></i>Mi Perfil
@@ -173,7 +166,6 @@
                     </button>
                 </div>
 
-                <!-- ============ TAB MI PERFIL ============ -->
                 <div id="tab-perfil" class="tab-panel">
                     <div class="config-card p-6 md:p-8">
                         <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
@@ -208,6 +200,7 @@
                                                 <option value="ENCARGADO">Encargado</option>
                                                 <option value="SUPERVISOR">Supervisor</option>
                                                 <option value="JEFE">Jefe</option>
+                                                <option value="GERENTE">Gerente</option>
                                                 <option value="ADMINISTRADOR">Administrador</option>
                                             </select>
                                             <p class="text-[11px] text-slate-400 mt-1" id="perfil-rol-hint">Solo un administrador puede cambiar tu rol</p>
@@ -256,7 +249,6 @@
                     </div>
                 </div>
 
-                <!-- ============ TAB GESTIÓN DE USUARIOS ============ -->
                 <div id="tab-usuarios" class="tab-panel hidden">
                     <div class="config-card p-6">
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -275,6 +267,7 @@
                                     <option value="ENCARGADO">Encargado</option>
                                     <option value="SUPERVISOR">Supervisor</option>
                                     <option value="JEFE">Jefe</option>
+                                    <option value="GERENTE">Gerente</option>
                                     <option value="ADMINISTRADOR">Administrador</option>
                                 </select>
                             </div>
@@ -293,7 +286,6 @@
         </div>
     </main>
 
-    <!-- Modal Editar Usuario -->
     <div id="modal-editar" class="modal-backdrop" onclick="if(event.target===this) cerrarModal()">
         <div class="modal-card p-6">
             <div class="flex items-center justify-between mb-5">
@@ -329,6 +321,7 @@
                         <option value="ENCARGADO">Encargado</option>
                         <option value="SUPERVISOR">Supervisor</option>
                         <option value="JEFE">Jefe</option>
+                        <option value="GERENTE">Gerente</option>
                         <option value="ADMINISTRADOR">Administrador</option>
                     </select>
                 </div>
@@ -346,26 +339,17 @@
     <div id="toast" class="toast"></div>
 
     <script>
-        // ============================================================
-        // CONFIG SUPABASE
-        // ============================================================
         const SUPABASE_URL = 'https://himmqcgvhfdqlkslbfej.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_ktqwZndOgJERsjdKXOtldQ_o0r0bo2L';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // ============================================================
-        // ESTADO
-        // ============================================================
-        let usuarioActual = null;         // { id, email }
-        let perfilActual = null;          // fila de perfiles
-        let avatarPendiente = null;       // base64 en Mi Perfil
-        let avatarPendienteModal = null;  // base64 en modal editar
+        let usuarioActual = null;
+        let perfilActual = null;
+        let avatarPendiente = null;
+        let avatarPendienteModal = null;
         let usuariosCache = [];
-        let usuarioEditando = null;       // { id, email, nombre, rol, avatar_url }
+        let usuarioEditando = null;
 
-        // ============================================================
-        // UTILIDADES
-        // ============================================================
         function showToast(msg, type = 'success') {
             const t = document.getElementById('toast');
             t.className = `toast ${type} show`;
@@ -376,6 +360,7 @@
         function rolIcon(rol) {
             const r = (rol || '').toUpperCase();
             return r === 'ADMINISTRADOR' ? 'fa-shield-alt'
+                 : r === 'GERENTE' ? 'fa-crown'
                  : r === 'JEFE' ? 'fa-user-tie'
                  : r === 'SUPERVISOR' ? 'fa-user-check'
                  : r === 'ENCARGADO' ? 'fa-user-cog'
@@ -388,9 +373,6 @@
             el.innerHTML = `<i class="fas ${rolIcon(r)}"></i> ${r}`;
         }
 
-        // ============================================================
-        // TEMA
-        // ============================================================
         function aplicarTema(tema) {
             document.body.classList.toggle('dark', tema === 'dark');
             localStorage.setItem('galval_config_theme', tema);
@@ -401,9 +383,6 @@
             aplicarTema(document.body.classList.contains('dark') ? 'light' : 'dark');
         }
 
-        // ============================================================
-        // TABS
-        // ============================================================
         function switchTab(tab) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -412,32 +391,18 @@
             if (tab === 'usuarios' && usuariosCache.length === 0) cargarUsuarios();
         }
 
-        // ============================================================
-        // SESIÓN / LOGOUT
-        // ============================================================
         async function logout() {
             await supabaseClient.auth.signOut();
             localStorage.removeItem('oted_session');
             window.location.href = 'login.html';
         }
 
-        // ============================================================
-        // CARGA INICIAL
-        // ============================================================
         async function init() {
             aplicarTema(localStorage.getItem('galval_config_theme') || 'light');
-
             const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) {
-                window.location.href = 'login.html';
-                return;
-            }
+            if (!session) { window.location.href = 'login.html'; return; }
             usuarioActual = session.user;
-
-            // Cargar perfil propio
             await cargarPerfil();
-
-            // Mostrar pestaña usuarios si es admin
             if (perfilActual && perfilActual.rol === 'ADMINISTRADOR') {
                 document.getElementById('tab-btn-usuarios').style.display = '';
                 document.getElementById('perfil-rol').disabled = false;
@@ -452,27 +417,20 @@
                 .eq('id', usuarioActual.id)
                 .maybeSingle();
 
-            if (error) {
-                console.error('Error al cargar perfil:', error);
-                showToast('No se pudo cargar el perfil', 'error');
-                return;
-            }
+            if (error) { showToast('No se pudo cargar el perfil', 'error'); return; }
 
-            // Si no existe (raro por el trigger), lo creamos
             if (!data) {
                 const nombreMeta = usuarioActual.user_metadata?.full_name || usuarioActual.email.split('@')[0];
                 const { data: creado, error: errIns } = await supabaseClient
                     .from('perfiles')
                     .insert({ id: usuarioActual.id, email: usuarioActual.email, nombre_completo: nombreMeta, rol: 'ASISTENTE' })
-                    .select()
-                    .single();
+                    .select().single();
                 if (errIns) { showToast('Error al crear perfil', 'error'); return; }
                 perfilActual = creado;
             } else {
                 perfilActual = data;
             }
 
-            // Pintar UI
             document.getElementById('perfil-nombre').value = perfilActual.nombre_completo || '';
             document.getElementById('perfil-email').value = perfilActual.email || usuarioActual.email;
             document.getElementById('perfil-rol').value = perfilActual.rol || 'ASISTENTE';
@@ -482,15 +440,12 @@
             document.getElementById('sesion-last').textContent = new Date(usuarioActual.last_sign_in_at || Date.now())
                 .toLocaleString('es-BO', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
 
-            // Header
             document.getElementById('user-name-display').textContent = perfilActual.nombre_completo || 'Usuario';
             document.getElementById('user-role-display').textContent = perfilActual.rol;
 
-            // Avatar
             pintarAvatar(perfilActual.avatar_url, 'avatar-preview', 'avatar-placeholder');
             pintarAvatar(perfilActual.avatar_url, 'user-avatar', 'user-avatar-icon');
 
-            // Guardar rol en localStorage para otros HTML
             localStorage.setItem('user_puesto', perfilActual.rol);
             if (perfilActual.avatar_url) localStorage.setItem('user_avatar', perfilActual.avatar_url);
         }
@@ -499,28 +454,14 @@
             const img = document.getElementById(imgId);
             const icon = document.getElementById(iconId);
             if (!img || !icon) return;
-            if (url) {
-                img.src = url;
-                img.classList.remove('hidden');
-                icon.classList.add('hidden');
-            } else {
-                img.src = '';
-                img.classList.add('hidden');
-                icon.classList.remove('hidden');
-            }
+            if (url) { img.src = url; img.classList.remove('hidden'); icon.classList.add('hidden'); }
+            else { img.src = ''; img.classList.add('hidden'); icon.classList.remove('hidden'); }
         }
 
-        // ============================================================
-        // AVATAR — Mi Perfil
-        // ============================================================
         function previewAvatar(e) {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('La imagen no debe superar 2MB', 'error');
-                e.target.value = '';
-                return;
-            }
+            if (file.size > 2 * 1024 * 1024) { showToast('La imagen no debe superar 2MB', 'error'); e.target.value = ''; return; }
             const reader = new FileReader();
             reader.onload = ev => {
                 avatarPendiente = { file, dataUrl: ev.target.result };
@@ -535,10 +476,7 @@
 
         async function eliminarAvatar() {
             if (!confirm('¿Quitar tu foto de perfil?')) return;
-            const { error } = await supabaseClient
-                .from('perfiles')
-                .update({ avatar_url: null })
-                .eq('id', usuarioActual.id);
+            const { error } = await supabaseClient.from('perfiles').update({ avatar_url: null }).eq('id', usuarioActual.id);
             if (error) { showToast('Error al quitar foto: ' + error.message, 'error'); return; }
             avatarPendiente = null;
             document.getElementById('avatar-input').value = '';
@@ -549,21 +487,15 @@
             showToast('Foto eliminada', 'success');
         }
 
-        // Sube la imagen al bucket y devuelve la URL pública
         async function subirAvatarAStorage(file, uid) {
             const ext = file.name.split('.').pop().toLowerCase();
             const path = `${uid}/avatar_${Date.now()}.${ext}`;
-            const { error } = await supabaseClient.storage
-                .from('avatares')
-                .upload(path, file, { upsert: true, cacheControl: '3600' });
+            const { error } = await supabaseClient.storage.from('avatares').upload(path, file, { upsert: true, cacheControl: '3600' });
             if (error) throw error;
             const { data } = supabaseClient.storage.from('avatares').getPublicUrl(path);
             return data.publicUrl;
         }
 
-        // ============================================================
-        // GUARDAR PERFIL PROPIO
-        // ============================================================
         async function guardarPerfil(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-guardar-perfil');
@@ -573,27 +505,15 @@
             try {
                 const nombre = document.getElementById('perfil-nombre').value.trim();
                 const rol = document.getElementById('perfil-rol').value;
-
                 let avatarUrl = perfilActual.avatar_url;
-                if (avatarPendiente) {
-                    avatarUrl = await subirAvatarAStorage(avatarPendiente.file, usuarioActual.id);
-                }
+                if (avatarPendiente) avatarUrl = await subirAvatarAStorage(avatarPendiente.file, usuarioActual.id);
 
                 const updateData = { nombre_completo: nombre, avatar_url: avatarUrl, actualizado_en: new Date().toISOString() };
+                if (perfilActual.rol === 'ADMINISTRADOR') updateData.rol = rol;
 
-                // Solo admin puede cambiar el rol propio (RLS lo controla igual)
-                if (perfilActual.rol === 'ADMINISTRADOR') {
-                    updateData.rol = rol;
-                }
-
-                const { error } = await supabaseClient
-                    .from('perfiles')
-                    .update(updateData)
-                    .eq('id', usuarioActual.id);
-
+                const { error } = await supabaseClient.from('perfiles').update(updateData).eq('id', usuarioActual.id);
                 if (error) throw error;
 
-                // Si el nombre cambió, actualizar metadata también (opcional)
                 if (nombre !== (usuarioActual.user_metadata?.full_name || '')) {
                     await supabaseClient.auth.updateUser({ data: { full_name: nombre } });
                 }
@@ -611,18 +531,10 @@
             }
         }
 
-        // ============================================================
-        // GESTIÓN DE USUARIOS (solo admin)
-        // ============================================================
         async function cargarUsuarios() {
             const cont = document.getElementById('lista-usuarios');
             cont.innerHTML = `<div class="text-center py-12 text-slate-400"><i class="fas fa-spinner fa-spin text-3xl mb-3"></i><p>Cargando usuarios...</p></div>`;
-
-            const { data, error } = await supabaseClient
-                .from('perfiles')
-                .select('*')
-                .order('nombre_completo', { ascending: true });
-
+            const { data, error } = await supabaseClient.from('perfiles').select('*').order('nombre_completo', { ascending: true });
             if (error) {
                 cont.innerHTML = `<div class="text-center py-12 text-red-500"><i class="fas fa-exclamation-triangle text-3xl mb-3"></i><p>Error: ${error.message}</p></div>`;
                 return;
@@ -635,29 +547,22 @@
             const cont = document.getElementById('lista-usuarios');
             const q = (document.getElementById('buscar-usuario').value || '').trim().toLowerCase();
             const rolFiltro = document.getElementById('filtro-rol-usuarios').value;
-
             const filtrados = usuariosCache.filter(u => {
-                const coincideQ = !q
-                    || (u.nombre_completo || '').toLowerCase().includes(q)
-                    || (u.email || '').toLowerCase().includes(q);
+                const coincideQ = !q || (u.nombre_completo || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
                 const coincideRol = !rolFiltro || u.rol === rolFiltro;
                 return coincideQ && coincideRol;
             });
-
             if (filtrados.length === 0) {
                 cont.innerHTML = `<div class="text-center py-10 text-slate-400"><i class="fas fa-user-slash text-3xl mb-3"></i><p>No se encontraron usuarios</p></div>`;
                 return;
             }
-
             cont.innerHTML = filtrados.map(u => {
                 const inicial = (u.nombre_completo || u.email || '?').trim().charAt(0).toUpperCase();
                 const esMi = u.id === usuarioActual.id;
                 return `
                     <div class="user-row">
                         <div class="user-avatar-sm">
-                            ${u.avatar_url
-                                ? `<img src="${u.avatar_url}" alt="">`
-                                : `<span class="text-slate-500 font-black">${inicial}</span>`}
+                            ${u.avatar_url ? `<img src="${u.avatar_url}" alt="">` : `<span class="text-slate-500 font-black">${inicial}</span>`}
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="font-bold text-slate-800 text-sm truncate">${u.nombre_completo || 'Sin nombre'} ${esMi ? '<span class="text-[10px] text-blue-600">(tú)</span>' : ''}</p>
@@ -669,28 +574,21 @@
                         <button onclick='abrirModalEditar("${u.id}")' class="btn-secondary" style="padding:8px 14px;font-size:.8rem">
                             <i class="fas fa-pen"></i><span class="hidden sm:inline ml-1">Editar</span>
                         </button>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
-        // ============================================================
-        // MODAL EDITAR USUARIO
-        // ============================================================
         function abrirModalEditar(id) {
             const u = usuariosCache.find(x => x.id === id);
             if (!u) return;
             usuarioEditando = u;
             avatarPendienteModal = null;
-
             document.getElementById('modal-titulo').textContent = 'Editar Usuario';
             document.getElementById('modal-nombre').value = u.nombre_completo || '';
             document.getElementById('modal-email').value = u.email || '';
             document.getElementById('modal-rol').value = u.rol || 'ASISTENTE';
             document.getElementById('modal-avatar-input').value = '';
-
             pintarAvatar(u.avatar_url, 'modal-avatar-preview', 'modal-avatar-placeholder');
-
             document.getElementById('modal-editar').classList.add('show');
         }
 
@@ -703,11 +601,7 @@
         function previewAvatarModal(e) {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('La imagen no debe superar 2MB', 'error');
-                e.target.value = '';
-                return;
-            }
+            if (file.size > 2 * 1024 * 1024) { showToast('La imagen no debe superar 2MB', 'error'); e.target.value = ''; return; }
             const reader = new FileReader();
             reader.onload = ev => {
                 avatarPendienteModal = { file, dataUrl: ev.target.result };
@@ -724,36 +618,23 @@
             const btn = document.getElementById('btn-guardar-usuario');
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Guardando...';
-
             try {
                 const nombre = document.getElementById('modal-nombre').value.trim();
                 const rol = document.getElementById('modal-rol').value;
-
                 let avatarUrl = usuarioEditando.avatar_url;
-                if (avatarPendienteModal) {
-                    avatarUrl = await subirAvatarAStorage(avatarPendienteModal.file, usuarioEditando.id);
-                }
-
-                const { error } = await supabaseClient
-                    .from('perfiles')
-                    .update({
-                        nombre_completo: nombre,
-                        rol: rol,
-                        avatar_url: avatarUrl,
-                        actualizado_en: new Date().toISOString()
-                    })
-                    .eq('id', usuarioEditando.id);
-
+                if (avatarPendienteModal) avatarUrl = await subirAvatarAStorage(avatarPendienteModal.file, usuarioEditando.id);
+                const { error } = await supabaseClient.from('perfiles').update({
+                    nombre_completo: nombre,
+                    rol: rol,
+                    avatar_url: avatarUrl,
+                    actualizado_en: new Date().toISOString()
+                }).eq('id', usuarioEditando.id);
                 if (error) throw error;
-
                 showToast('Usuario actualizado', 'success');
+                const eraYo = usuarioEditando.id === usuarioActual.id;
                 cerrarModal();
                 await cargarUsuarios();
-
-                // Si edité mi propio perfil, recargar datos del header
-                if (usuarioEditando && usuarioEditando.id === usuarioActual.id) {
-                    await cargarPerfil();
-                }
+                if (eraYo) await cargarPerfil();
             } catch (err) {
                 console.error(err);
                 showToast('Error al guardar: ' + (err.message || err), 'error');
@@ -763,9 +644,6 @@
             }
         }
 
-        // ============================================================
-        // ARRANQUE
-        // ============================================================
         document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
