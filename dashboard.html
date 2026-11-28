@@ -1650,16 +1650,110 @@
             }
         };
 
-        // (El resto de la lógica de los gráficos del Resumen se mantiene intacta en tu archivo)
-        // NOTA: Para no hacer el mensaje infinito, la función renderizarGraficosResumen() 
-        // se asume que ya la tienes. Si al copiar el código te falta esa función, avísame.
+        // ... (código del pluginCentroTorta arriba de esto, terminando en la línea 1651 con });
+        
+        function renderizarGraficosResumen(compras, cobranzas, entregas) {
+    if (res_torta) res_torta.destroy();
+    if (res_g2_post_prov) res_g2_post_prov.destroy();
+    if (res_g3_fab_prov) res_g3_fab_prov.destroy();
+    if (res_g4_post_prod) res_g4_post_prod.destroy();
+    if (res_g5_fab_prod) res_g5_fab_prod.destroy();
+    if (res_cobranza) res_cobranza.destroy();
+    if (res_entrega) res_entrega.destroy();
 
-        document.addEventListener('DOMContentLoaded', () => {
-            aplicarTema(localStorage.getItem('galval_theme') || 'light');
-            cargarBranding();       // <--- NUEVO: Carga logo y nombre
-            cargarDatosUsuario();   // <--- NUEVO: Carga perfil y valida activo
-            openTab(localStorage.getItem('galval_active_tab') || 'compras');
-        });
+    // 1. TORTA POST VENTA VS FABRICA
+let countPost = compras.filter(d => d.unidad_negocio === 'POST VENTA').length;
+let countFab = compras.filter(d => d.unidad_negocio === 'FABRICA').length;
+
+res_torta = new Chart(document.getElementById('res_torta'), {
+    type: 'doughnut',
+    data: {
+        labels: ['POST VENTA', 'FÁBRICA'],
+        datasets: [{ data: [countPost, countFab], backgroundColor: ['#10b981', '#3b82f6'], hoverOffset: 4 }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// Helper para agrupar
+function agrupar(datos, filtroUnidad, campo) {
+    let agr = {};
+    datos.forEach(item => {
+        if (item.unidad_negocio === filtroUnidad) {
+            if (!agr[item[campo]]) agr[item[campo]] = { costo: 0, cant: 0, costoUnit: 0, count: 0 };
+            agr[item[campo]].costo += item.costo;
+            agr[item[campo]].cant += item.cantidad;
+            agr[item[campo]].costoUnit += item.costo_unitario;
+            agr[item[campo]].count += 1;
+        }
+    });
+    return Object.entries(agr).sort((a, b) => b[1].costo - a[1].costo);
+}
+
+// 2. PROVEEDORES POST VENTA
+const dataPostProv = agrupar(compras, 'POST VENTA', 'proveedor');
+res_g2_post_prov = new Chart(document.getElementById('res_g2_post_prov'), {
+    type: 'bar',
+    data: { labels: dataPostProv.map(d => d[0]), datasets: [{ data: dataPostProv.map(d => d[1].costo), backgroundColor: '#10b981' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+
+// 3. PROVEEDORES FABRICA
+const dataFabProv = agrupar(compras, 'FABRICA', 'proveedor');
+res_g3_fab_prov = new Chart(document.getElementById('res_g3_fab_prov'), {
+    type: 'bar',
+    data: { labels: dataFabProv.map(d => d[0]), datasets: [{ data: dataFabProv.map(d => d[1].costo), backgroundColor: '#3b82f6' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+
+// 4. PRODUCTOS POST VENTA
+const dataPostProd = agrupar(compras, 'POST VENTA', 'producto').slice(0, 10);
+res_g4_post_prod = new Chart(document.getElementById('res_g4_post_prod'), {
+    type: 'bar',
+    data: { labels: dataPostProd.map(d => d[0]), datasets: [{ data: dataPostProd.map(d => d[1].costoUnit / d[1].count), backgroundColor: '#10b981' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+
+// 5. PRODUCTOS FABRICA
+const dataFabProd = agrupar(compras, 'FABRICA', 'producto').slice(0, 10);
+res_g5_fab_prod = new Chart(document.getElementById('res_g5_fab_prod'), {
+    type: 'bar',
+    data: { labels: dataFabProd.map(d => d[0]), datasets: [{ data: dataFabProd.map(d => d[1].costoUnit / d[1].count), backgroundColor: '#3b82f6' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+
+// 6. COBRANZAS TOP UTILIDAD
+let utilidades = {};
+cobranzas.forEach(item => { utilidades[item.descripcion] = (utilidades[item.descripcion] || 0) + item.utilidad; });
+let topUtilidades = Object.entries(utilidades).sort((a,b) => b[1] - a[1]).slice(0, 5);
+
+res_cobranza = new Chart(document.getElementById('res_cobranza'), {
+    type: 'bar',
+    data: { labels: topUtilidades.map(u => u[0]), datasets: [{ data: topUtilidades.map(u => u[1]), backgroundColor: '#14b8a6' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+
+// 7. ENTREGAS POR DIVISION
+let divisiones = {};
+entregas.forEach(item => { divisiones[item.division] = (divisiones[item.division] || 0) + item.costo; });
+let topDivisiones = Object.entries(divisiones).sort((a,b) => b[1] - a[1]);
+
+res_entrega = new Chart(document.getElementById('res_entrega'), {
+    type: 'bar',
+    data: { labels: topDivisiones.map(d => d[0]), datasets: [{ data: topDivisiones.map(d => d[1]), backgroundColor: '#64748b' }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
+});
+    
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    aplicarTema(localStorage.getItem('galval_theme') || 'light');
+    cargarBranding();       
+    cargarDatosUsuario();   
+    openTab(localStorage.getItem('galval_active_tab') || 'compras');
+});
     </script>
 </body>
 </html>
