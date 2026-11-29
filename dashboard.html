@@ -1843,7 +1843,12 @@
             document.getElementById('filtro-res-unidad').value = '';
             aplicarFiltrosResumen();
         }
-
+         // --- INICIO DE LA APLICACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            aplicarTema(localStorage.getItem('galval_theme') || 'light');
+            cargarDatosUsuario();
+            const savedTab = localStorage.getItem('galval_active_tab') || 'compras';
+            openTab(savedTab);
 });
     </script>
 </body>
