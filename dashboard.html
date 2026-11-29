@@ -1556,14 +1556,6 @@
 
             aplicarFiltrosResumen();
         }
-        function limpiarFiltrosResumen() {
-    document.getElementById('filtro-res-fecha-ini').value = '';
-    document.getElementById('filtro-res-fecha-fin').value = '';
-    document.getElementById('filtro-res-unidad').value = '';
-    
-    // Volver a aplicar los filtros vacíos para que los gráficos se actualicen
-    aplicarFiltrosResumen();
-}
 
         function aplicarFiltrosResumen() {
             const fIni = document.getElementById('filtro-res-fecha-ini').value;
@@ -1653,114 +1645,205 @@
                 const centerY = (top + bottom) / 2;
                 ctx.save();
                 ctx.font = 'bold 16px "Segoe UI"';
-                // ... resto del plugin original (se mantiene igual)
+                ctx.fillStyle = '#1e293b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(options.texto, centerX, centerY);
                 ctx.restore();
             }
         };
 
-        // ... (código del pluginCentroTorta arriba de esto, terminando en la línea 1651 con });
-        
-        function renderizarGraficosResumen(compras, cobranzas, entregas) {
-    if (res_torta) res_torta.destroy();
-    if (res_g2_post_prov) res_g2_post_prov.destroy();
-    if (res_g3_fab_prov) res_g3_fab_prov.destroy();
-    if (res_g4_post_prod) res_g4_post_prod.destroy();
-    if (res_g5_fab_prod) res_g5_fab_prod.destroy();
-    if (res_cobranza) res_cobranza.destroy();
-    if (res_entrega) res_entrega.destroy();
+        function renderizarGraficosResumen(compras, cobranzas, entrega) {
+            if (res_torta) res_torta.destroy();
+            if (res_g2_post_prov) res_g2_post_prov.destroy();
+            if (res_g3_fab_prov) res_g3_fab_prov.destroy();
+            if (res_g4_post_prod) res_g4_post_prod.destroy();
+            if (res_g5_fab_prod) res_g5_fab_prod.destroy();
+            if (res_cobranza) res_cobranza.destroy();
+            if (res_entrega) res_entrega.destroy();
 
-    // 1. TORTA POST VENTA VS FABRICA
-let countPost = compras.filter(d => d.unidad_negocio === 'POST VENTA').length;
-let countFab = compras.filter(d => d.unidad_negocio === 'FABRICA').length;
+            let countPostVenta = compras.filter(d => d.unidad_negocio === 'POST VENTA').length;
+            let countFabrica = compras.filter(d => d.unidad_negocio === 'FABRICA').length;
+            let totalCostoGlobal = compras.reduce((acc, curr) => acc + curr.costo, 0);
 
-res_torta = new Chart(document.getElementById('res_torta'), {
-    type: 'doughnut',
-    data: {
-        labels: ['POST VENTA', 'FÁBRICA'],
-        datasets: [{ data: [countPost, countFab], backgroundColor: ['#10b981', '#3b82f6'], hoverOffset: 4 }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'bottom' } }
-    }
-});
+            res_torta = new Chart(document.getElementById('res_torta'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['POST VENTA', 'FÁBRICA'],
+                    datasets: [{ data: [countPostVenta, countFabrica], backgroundColor: ['#10b981', '#3b82f6'], hoverOffset: 4 }]
+                },
+                plugins: [pluginCentroTorta],
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    let valor = context.raw;
+                                    let porcentaje = total > 0 ? ((valor / total) * 100).toFixed(1) : 0;
+                                    return ` ${context.label}: ${porcentaje}% (${valor} reg.)`;
+                                }
+                            }
+                        },
+                        pluginCentroTorta: {
+                            texto: 'Total:\nBs ' + totalCostoGlobal.toLocaleString('es-BO', {minimumFractionDigits: 2})
+                        }
+                    }
+                }
+            });
 
-// Helper para agrupar
-function agrupar(datos, filtroUnidad, campo) {
-    let agr = {};
-    datos.forEach(item => {
-        if (item.unidad_negocio === filtroUnidad) {
-            if (!agr[item[campo]]) agr[item[campo]] = { costo: 0, cant: 0, costoUnit: 0, count: 0 };
-            agr[item[campo]].costo += item.costo;
-            agr[item[campo]].cant += item.cantidad;
-            agr[item[campo]].costoUnit += item.costo_unitario;
-            agr[item[campo]].count += 1;
+            function agrupar(datos, filtroUnidad, campoAgrupar) {
+                let agrupado = {};
+                datos.forEach(item => {
+                    if (item.unidad_negocio === filtroUnidad) {
+                        if (!agrupado[item[campoAgrupar]]) agrupado[item[campoAgrupar]] = { costo: 0, cantidad: 0, costo_unitario: 0, count: 0 };
+                        agrupado[item[campoAgrupar]].costo += item.costo;
+                        agrupado[item[campoAgrupar]].cantidad += item.cantidad;
+                        agrupado[item[campoAgrupar]].costo_unitario += item.costo_unitario;
+                        agrupado[item[campoAgrupar]].count += 1;
+                    }
+                });
+                return Object.entries(agrupado).sort((a, b) => b[1].costo - a[1].costo); 
+            }
+
+            function agruparProductosUnitario(datos, filtroUnidad, campoAgrupar) {
+                let agrupado = {};
+                datos.forEach(item => {
+                    if (item.unidad_negocio === filtroUnidad) {
+                        if (!agrupado[item[campoAgrupar]]) agrupado[item[campoAgrupar]] = { costo_unitario_total: 0, count: 0 };
+                        agrupado[item[campoAgrupar]].costo_unitario_total += item.costo_unitario;
+                        agrupado[item[campoAgrupar]].count += 1;
+                    }
+                });
+                return Object.entries(agrupado).sort((a, b) => (b[1].costo_unitario_total/b[1].count) - (a[1].costo_unitario_total/a[1].count)); 
+            }
+
+            const configBarras = (labels, values, tooltipData, color, totalTexto, tipoTooltip) => ({
+                type: 'bar',
+                data: { labels: labels, datasets: [{ data: values, backgroundColor: color, borderRadius: 4 }] },
+                plugins: [pluginTotales],
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { 
+                            callbacks: { 
+                                label: function(context) { 
+                                    const item = tooltipData[context.dataIndex];
+                                    if (tipoTooltip === 'producto') {
+                                        return ` Costo Unitario: Bs ${item.costo_unitario.toLocaleString('es-BO', {minimumFractionDigits: 2})}`;
+                                    } else {
+                                        return ` Costo: Bs ${item.costo.toLocaleString('es-BO', {minimumFractionDigits: 2})} | Cant: ${item.cantidad}`; 
+                                    }
+                                } 
+                            } 
+                        },
+                        pluginTotales: { texto: totalTexto }
+                    },
+                    scales: { 
+                        x: { grid: { display: false } }, 
+                        y: { 
+                            grid: { display: false }, 
+                            ticks: { font: { size: 10 }, autoSkip: false },
+                            afterFit: function(scaleInstance) { scaleInstance.width = 200; }
+                        } 
+                    }
+                }
+            });
+
+            const dataPostProv = agrupar(compras, 'POST VENTA', 'proveedor');
+            let totalPostProv = dataPostProv.reduce((acc, curr) => acc + curr[1].costo, 0);
+            res_g2_post_prov = new Chart(document.getElementById('res_g2_post_prov'), configBarras(dataPostProv.map(d => d[0]), dataPostProv.map(d => d[1].costo), dataPostProv.map(d => d[1]), '#10b981', 'Total: Bs ' + totalPostProv.toLocaleString('es-BO', {minimumFractionDigits: 2}), 'proveedor'));
+
+            const dataFabProv = agrupar(compras, 'FABRICA', 'proveedor');
+            let totalFabProv = dataFabProv.reduce((acc, curr) => acc + curr[1].costo, 0);
+            res_g3_fab_prov = new Chart(document.getElementById('res_g3_fab_prov'), configBarras(dataFabProv.map(d => d[0]), dataFabProv.map(d => d[1].costo), dataFabProv.map(d => d[1]), '#3b82f6', 'Total: Bs ' + totalFabProv.toLocaleString('es-BO', {minimumFractionDigits: 2}), 'proveedor'));
+
+            const dataPostProd = agruparProductosUnitario(compras, 'POST VENTA', 'producto').slice(0, 10);
+            let tooltipDataPostProd = dataPostProd.map(d => ({ costo_unitario: d[1].costo_unitario_total / d[1].count }));
+            res_g4_post_prod = new Chart(document.getElementById('res_g4_post_prod'), configBarras(dataPostProd.map(d => d[0]), tooltipDataPostProd.map(d => d.costo_unitario), tooltipDataPostProd, '#10b981', '', 'producto'));
+
+            const dataFabProd = agruparProductosUnitario(compras, 'FABRICA', 'producto').slice(0, 10);
+            let tooltipDataFabProd = dataFabProd.map(d => ({ costo_unitario: d[1].costo_unitario_total / d[1].count }));
+            res_g5_fab_prod = new Chart(document.getElementById('res_g5_fab_prod'), configBarras(dataFabProd.map(d => d[0]), tooltipDataFabProd.map(d => d.costo_unitario), tooltipDataFabProd, '#3b82f6', '', 'producto'));
+
+            let utilidadPorProducto = {};
+            cobranzas.forEach(item => { utilidadPorProducto[item.descripcion] = (utilidadPorProducto[item.descripcion] || 0) + item.utilidad; });
+            const topUtilidad = Object.entries(utilidadPorProducto).sort(([,a], [,b]) => b - a).slice(0, 5);
+            let totalUtilidadCob = cobranzas.reduce((acc, curr) => acc + curr.utilidad, 0);
+            
+            res_cobranza = new Chart(document.getElementById('res_cobranza'), {
+                type: 'bar',
+                data: { labels: topUtilidad.map(p => p[0]), datasets: [{ label: 'Utilidad', data: topUtilidad.map(p => p[1]), backgroundColor: '#10b981', borderRadius: 4 }] },
+                plugins: [pluginTotales],
+                options: { 
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false, 
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let prodData = cobranzas.filter(d => d.descripcion === topUtilidad[context.dataIndex][0]);
+                                    let costo = prodData.reduce((acc, curr) => acc + curr.costo, 0);
+                                    let venta = prodData.reduce((acc, curr) => acc + curr.venta, 0);
+                                    let utilidad = prodData.reduce((acc, curr) => acc + curr.utilidad, 0);
+                                    return [
+                                        ` Costo: Bs ${costo.toLocaleString('es-BO', {minimumFractionDigits: 2})}`, 
+                                        ` Precio: Bs ${venta.toLocaleString('es-BO', {minimumFractionDigits: 2})}`, 
+                                        ` Utilidad: Bs ${utilidad.toLocaleString('es-BO', {minimumFractionDigits: 2})}`
+                                    ];
+                                }
+                            }
+                        },
+                        pluginTotales: { texto: 'Total: Bs ' + totalUtilidadCob.toLocaleString('es-BO', {minimumFractionDigits: 2}) }
+                    }, 
+                    scales: { 
+                        x: { grid: { display: false } }, 
+                        y: { 
+                            grid: { display: false }, 
+                            ticks: { font: { size: 10 }, autoSkip: false },
+                            afterFit: function(scaleInstance) { scaleInstance.width = 200; }
+                        } 
+                    } 
+                }
+            });
+
+            let costoPorDivision = {};
+            entrega.forEach(item => { costoPorDivision[item.division] = (costoPorDivision[item.division] || 0) + item.costo; });
+            const topDivisiones = Object.entries(costoPorDivision).sort(([,a], [,b]) => b - a).slice(0, 5);
+            let totalEntrega = entrega.reduce((acc, curr) => acc + curr.costo, 0);
+
+            res_entrega = new Chart(document.getElementById('res_entrega'), {
+                type: 'bar',
+                data: { labels: topDivisiones.map(p => p[0]), datasets: [{ label: 'Costo', data: topDivisiones.map(p => p[1]), backgroundColor: '#3b82f6', borderRadius: 4 }] },
+                plugins: [pluginTotales],
+                options: { 
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false, 
+                    plugins: { 
+                        legend: { display: false },
+                        pluginTotales: { texto: 'Total: Bs ' + totalEntrega.toLocaleString('es-BO', {minimumFractionDigits: 2}) }
+                    }, 
+                    scales: { 
+                        x: { grid: { display: false } }, 
+                        y: { 
+                            grid: { display: false }, 
+                            ticks: { font: { size: 10 }, autoSkip: false },
+                            afterFit: function(scaleInstance) { scaleInstance.width = 180; }
+                        } 
+                    } 
+                }
+            });
         }
-    });
-    return Object.entries(agr).sort((a, b) => b[1].costo - a[1].costo);
-}
 
-// 2. PROVEEDORES POST VENTA
-const dataPostProv = agrupar(compras, 'POST VENTA', 'proveedor');
-res_g2_post_prov = new Chart(document.getElementById('res_g2_post_prov'), {
-    type: 'bar',
-    data: { labels: dataPostProv.map(d => d[0]), datasets: [{ data: dataPostProv.map(d => d[1].costo), backgroundColor: '#10b981' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
+        function limpiarFiltrosResumen() {
+            document.getElementById('filtro-res-fecha-ini').value = '';
+            document.getElementById('filtro-res-fecha-fin').value = '';
+            document.getElementById('filtro-res-unidad').value = '';
+            aplicarFiltrosResumen();
+        }
 
-// 3. PROVEEDORES FABRICA
-const dataFabProv = agrupar(compras, 'FABRICA', 'proveedor');
-res_g3_fab_prov = new Chart(document.getElementById('res_g3_fab_prov'), {
-    type: 'bar',
-    data: { labels: dataFabProv.map(d => d[0]), datasets: [{ data: dataFabProv.map(d => d[1].costo), backgroundColor: '#3b82f6' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
-
-// 4. PRODUCTOS POST VENTA
-const dataPostProd = agrupar(compras, 'POST VENTA', 'producto').slice(0, 10);
-res_g4_post_prod = new Chart(document.getElementById('res_g4_post_prod'), {
-    type: 'bar',
-    data: { labels: dataPostProd.map(d => d[0]), datasets: [{ data: dataPostProd.map(d => d[1].costoUnit / d[1].count), backgroundColor: '#10b981' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
-
-// 5. PRODUCTOS FABRICA
-const dataFabProd = agrupar(compras, 'FABRICA', 'producto').slice(0, 10);
-res_g5_fab_prod = new Chart(document.getElementById('res_g5_fab_prod'), {
-    type: 'bar',
-    data: { labels: dataFabProd.map(d => d[0]), datasets: [{ data: dataFabProd.map(d => d[1].costoUnit / d[1].count), backgroundColor: '#3b82f6' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
-
-// 6. COBRANZAS TOP UTILIDAD
-let utilidades = {};
-cobranzas.forEach(item => { utilidades[item.descripcion] = (utilidades[item.descripcion] || 0) + item.utilidad; });
-let topUtilidades = Object.entries(utilidades).sort((a,b) => b[1] - a[1]).slice(0, 5);
-
-res_cobranza = new Chart(document.getElementById('res_cobranza'), {
-    type: 'bar',
-    data: { labels: topUtilidades.map(u => u[0]), datasets: [{ data: topUtilidades.map(u => u[1]), backgroundColor: '#14b8a6' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
-
-// 7. ENTREGAS POR DIVISION
-let divisiones = {};
-entregas.forEach(item => { divisiones[item.division] = (divisiones[item.division] || 0) + item.costo; });
-let topDivisiones = Object.entries(divisiones).sort((a,b) => b[1] - a[1]);
-
-res_entrega = new Chart(document.getElementById('res_entrega'), {
-    type: 'bar',
-    data: { labels: topDivisiones.map(d => d[0]), datasets: [{ data: topDivisiones.map(d => d[1]), backgroundColor: '#64748b' }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { ticks: { font: { size: 10 } } } } }
-});
-    
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    aplicarTema(localStorage.getItem('galval_theme') || 'light');
-    cargarBranding();       
-    cargarDatosUsuario();   
-    openTab(localStorage.getItem('galval_active_tab') || 'compras');
 });
     </script>
 </body>
